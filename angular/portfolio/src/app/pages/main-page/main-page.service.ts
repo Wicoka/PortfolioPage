@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Language, ProjectId, TRANSLATIONS } from './i18n/translations';
-import { Project } from './models/project.model';
+import { Project, ProjectLink } from './models/project.model';
 
 export interface ContactFormPayload {
   name: string;
@@ -64,9 +64,24 @@ interface ProjectMeta {
   tags: string[];
   // Decorative illustration (16:10, adapts to dark mode on its own).
   image: string;
+  // Only for projects with a public site; the card then links to it.
+  link?: ProjectLink;
 }
 
+// Live products first, then the client work.
 const projects: ProjectMeta[] = [
+  {
+    id: 4,
+    tags: ['Angular', 'Firebase', 'Community'],
+    image: 'assets/illustrations/how-long-to-build.svg',
+    link: { href: 'https://www.howlongtobuild.eu', label: 'howlongtobuild.eu' },
+  },
+  {
+    id: 5,
+    tags: ['Angular', 'Signals', 'ECharts'],
+    image: 'assets/illustrations/wealthcalc.svg',
+    link: { href: 'https://www.wealthcalc.eu', label: 'wealthcalc.eu' },
+  },
   {
     id: 1,
     tags: ['Angular', 'Crypto', 'Backtesting'],

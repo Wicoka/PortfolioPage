@@ -655,6 +655,27 @@ textarea {
   font-weight: 500;
 }
 
+// Link to a live project's site. Same cue as .button--link: no underline, the icon nudges on hover.
+.project-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-self: start;
+  min-height: 2.4rem;
+  color: var(--accent-text);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.project-card__link i {
+  font-size: 1.6rem;
+  transition: transform 0.2s var(--ease);
+}
+
+.project-card__link:hover i {
+  transform: translate(2px, -2px);
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;

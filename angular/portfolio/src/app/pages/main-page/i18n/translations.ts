@@ -17,7 +17,7 @@ export const LANGUAGES: LanguageOption[] = [
 export const FALLBACK_LANGUAGE: Language = 'en';
 
 // Every language must describe every project, so a missing translation is a compile error.
-export type ProjectId = 1 | 2 | 3;
+export type ProjectId = 1 | 2 | 3 | 4 | 5;
 
 export interface ProjectCopy {
   title: string;
@@ -181,6 +181,22 @@ const en: PageCopy = {
         "Big, clear controls and only the information the current step needs. Nobody standing next to a running machine should have to dig through menus.",
       outcome: 'Operators get through jobs faster.',
     },
+    4: {
+      title: 'HowLongToBuild',
+      category: 'Community app',
+      subtitle: 'Community build times for LEGO sets, so you know how long one takes before you open the box.',
+      description:
+        'Time your build live with a stopwatch, bag by bag if you like, then see how it compares on the leaderboards. Available in four languages.',
+      outcome: 'No more guessing how long a set will take.',
+    },
+    5: {
+      title: 'WealthCalc',
+      category: 'Personal finance',
+      subtitle: 'A compound interest calculator that also shows what your future money will actually buy.',
+      description:
+        "Every result comes both as a raw number and in today's money, with 30 currencies, a chart, PDF export and a short beginner course. Your numbers stay in the browser.",
+      outcome: 'Inflation is always part of the answer.',
+    },
   },
 };
 
@@ -283,6 +299,23 @@ const de: PageCopy = {
         'Große, klare Bedienelemente und nur die Infos, die der aktuelle Schritt braucht. Wer an einer laufenden Maschine steht, soll nicht durch Menüs suchen müssen.',
       outcome: 'Bediener sind schneller mit ihren Aufträgen fertig.',
     },
+    4: {
+      title: 'HowLongToBuild',
+      category: 'Community-App',
+      subtitle:
+        'Bauzeiten der Community für LEGO-Sets, damit du schon vor dem Öffnen weißt, wie lange es dauert.',
+      description:
+        'Du stoppst deinen Aufbau live, auf Wunsch Tüte für Tüte, und siehst in den Bestenlisten, wie du im Vergleich liegst. Verfügbar in vier Sprachen.',
+      outcome: 'Kein Raten mehr, wie lange ein Set dauert.',
+    },
+    5: {
+      title: 'WealthCalc',
+      category: 'Finanzen',
+      subtitle: 'Ein Zinseszinsrechner, der auch zeigt, was dein Geld später wirklich wert ist.',
+      description:
+        'Jedes Ergebnis steht als Nennwert und in heutiger Kaufkraft da, mit 30 Währungen, Diagramm, PDF-Export und einem kurzen Einsteigerkurs. Deine Zahlen bleiben im Browser.',
+      outcome: 'Die Inflation rechnet immer mit.',
+    },
   },
 };
 
@@ -383,6 +416,23 @@ const hu: PageCopy = {
       description:
         'Nagy, egyértelmű kezelőelemek, és csak annyi információ, amennyi az aktuális lépéshez kell. Aki egy működő gép mellett áll, ne menükben keresgéljen.',
       outcome: 'A gépkezelők gyorsabban végeznek a munkákkal.',
+    },
+    4: {
+      title: 'HowLongToBuild',
+      category: 'Közösségi app',
+      subtitle:
+        'Közösségi építési idők LEGO-készletekhez, hogy már kibontás előtt tudd, mennyi időt vesz igénybe.',
+      description:
+        'Stopperrel méred az építést, ha akarod, zacskónként, aztán a ranglistákon megnézed, hol tartasz a többiekhez képest. Négy nyelven érhető el.',
+      outcome: 'Nem kell többé találgatni, meddig tart egy készlet.',
+    },
+    5: {
+      title: 'WealthCalc',
+      category: 'Pénzügyek',
+      subtitle: 'Kamatoskamat-kalkulátor, ami azt is megmutatja, mit ér majd a pénzed valójában.',
+      description:
+        'Minden eredmény névértéken és mai pénzben is látszik, 30 devizával, grafikonnal, PDF exporttal és egy rövid kezdő kurzussal. A számaid a böngésződben maradnak.',
+      outcome: 'Az infláció mindig benne van a számításban.',
     },
   },
 };

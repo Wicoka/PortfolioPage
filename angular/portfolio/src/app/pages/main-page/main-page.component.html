@@ -126,6 +126,16 @@
           <p class="project-card__details">{{ project.description }}</p>
           <div class="project-card__footer">
             <span class="project-card__outcome">{{ project.outcome }}</span>
+            <a
+              *ngIf="project.link as link"
+              class="project-card__link"
+              [href]="link.href"
+              target="_blank"
+              rel="noopener"
+              [attr.aria-label]="link.label + ' (' + copy.opensInNewTab + ')'"
+            >
+              {{ link.label }} <i class="bx bx-link-external" aria-hidden="true"></i>
+            </a>
             <ul class="tags" role="list" [attr.aria-label]="copy.work.technologiesLabel">
               <li *ngFor="let tag of project.tags">{{ tag }}</li>
             </ul>

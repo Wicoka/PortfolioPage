@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <style>
+    .bg-1 { stop-color: #eaf1fd; }
+    .bg-2 { stop-color: #f6effc; }
+    .win { fill: #ffffff; }
+    .rule { stroke: #000000; stroke-opacity: 0.08; }
+    .muted { fill: #000000; fill-opacity: 0.08; }
+    .faint { fill: #000000; fill-opacity: 0.04; }
+    .field { fill: #000000; fill-opacity: 0.04; stroke: #000000; stroke-opacity: 0.08; }
+    .grid { stroke: #000000; stroke-opacity: 0.07; }
+    .base { stroke: #000000; stroke-opacity: 0.22; }
+    .nominal { stroke: #0071e3; }
+    .nominal-fill { fill: #0071e3; }
+    .real { stroke: #b14be6; }
+    .real-fill { fill: #b14be6; }
+    .knob { fill: #ffffff; }
+    .area-1 { stop-color: #0071e3; stop-opacity: 0.22; }
+    .area-2 { stop-color: #0071e3; stop-opacity: 0; }
+    @media (prefers-color-scheme: dark) {
+      .bg-1 { stop-color: #0c1424; }
+      .bg-2 { stop-color: #1a1027; }
+      .win { fill: #1c1c1e; }
+      .rule { stroke: #ffffff; stroke-opacity: 0.1; }
+      .muted { fill: #ffffff; fill-opacity: 0.14; }
+      .faint { fill: #ffffff; fill-opacity: 0.06; }
+      .field { fill: #ffffff; fill-opacity: 0.06; stroke: #ffffff; stroke-opacity: 0.1; }
+      .grid { stroke: #ffffff; stroke-opacity: 0.08; }
+      .base { stroke: #ffffff; stroke-opacity: 0.28; }
+      .nominal { stroke: #2997ff; }
+      .nominal-fill { fill: #2997ff; }
+      .real { stroke: #bf5af2; }
+      .real-fill { fill: #bf5af2; }
+      .knob { fill: #1c1c1e; }
+      .area-1 { stop-color: #2997ff; stop-opacity: 0.3; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop class="bg-1" />
+      <stop offset="1" class="bg-2" />
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#0071e3" />
+      <stop offset="1" stop-color="#b14be6" />
+    </linearGradient>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop class="area-1" />
+      <stop offset="1" class="area-2" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000000" flood-opacity="0.12" />
+    </filter>
+  </defs>
+
+  <rect width="640" height="400" fill="url(#bg)" />
+
+  <!-- App window, cropped by the bottom edge -->
+  <rect x="56" y="44" width="528" height="380" rx="18" class="win" filter="url(#shadow)" />
+  <circle cx="80" cy="66" r="5" fill="#ff5f57" />
+  <circle cx="96" cy="66" r="5" fill="#febc2e" />
+  <circle cx="112" cy="66" r="5" fill="#28c840" />
+  <rect x="236" y="58" width="168" height="16" rx="8" class="faint" />
+  <line x1="56" y1="88" x2="584" y2="88" class="rule" />
+  <line x1="236" y1="88" x2="236" y2="400" class="rule" />
+
+  <!-- Plan inputs: starting amount, monthly deposit, return, inflation -->
+  <rect x="76" y="108" width="64" height="8" rx="4" class="muted" />
+  <rect x="76" y="124" width="140" height="26" rx="8" class="field" />
+  <rect x="88" y="134" width="58" height="6" rx="3" class="muted" />
+
+  <rect x="76" y="166" width="80" height="8" rx="4" class="muted" />
+  <rect x="76" y="182" width="140" height="26" rx="8" class="field" />
+  <rect x="88" y="192" width="44" height="6" rx="3" class="muted" />
+
+  <rect x="76" y="224" width="52" height="8" rx="4" class="muted" />
+  <rect x="76" y="240" width="140" height="26" rx="8" class="field" />
+  <rect x="88" y="250" width="24" height="6" rx="3" class="muted" />
+
+  <rect x="76" y="282" width="70" height="8" rx="4" class="muted" />
+  <rect x="76" y="298" width="140" height="26" rx="8" class="field" />
+  <rect x="88" y="308" width="20" height="6" rx="3" class="muted" />
+
+  <rect x="76" y="344" width="140" height="30" rx="15" fill="url(#brand)" />
+
+  <!-- Results: future value next to its value in today's money -->
+  <rect x="256" y="108" width="148" height="64" rx="12" class="faint" />
+  <rect x="272" y="122" width="56" height="8" rx="4" class="muted" />
+  <rect x="272" y="142" width="104" height="14" rx="7" class="nominal-fill" />
+
+  <rect x="416" y="108" width="148" height="64" rx="12" class="faint" />
+  <rect x="432" y="122" width="72" height="8" rx="4" class="muted" />
+  <rect x="432" y="142" width="80" height="14" rx="7" class="real-fill" />
+
+  <!-- Growth chart: nominal curve over the inflation-adjusted one -->
+  <line x1="256" y1="232" x2="564" y2="232" class="grid" />
+  <line x1="256" y1="272" x2="564" y2="272" class="grid" />
+  <line x1="256" y1="312" x2="564" y2="312" class="grid" />
+  <line x1="256" y1="352" x2="564" y2="352" class="grid" />
+  <path d="M256 372 C 380 366, 470 330, 556 212 L556 384 L256 384 Z" fill="url(#area)" />
+  <path d="M256 372 C 380 366, 470 330, 556 212" class="nominal" stroke-width="3" stroke-linecap="round" />
+  <path d="M256 372 C 380 370, 470 354, 556 292" class="real" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 6" />
+  <line x1="256" y1="384" x2="564" y2="384" class="base" />
+  <circle cx="556" cy="212" r="6" class="knob nominal" stroke-width="3" />
+  <circle cx="556" cy="292" r="6" class="knob real" stroke-width="3" />
+</svg>

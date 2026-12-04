@@ -1,6 +1,6 @@
 # ARCHI.md — PortfolioPage
 
-_Last updated: 2026-11-14_
+_Last updated: 2026-12-04_
 
 Personal portfolio site of Viktor Szőke. The live app is the Angular project in
 `angular/portfolio/`. **All commands and paths below are relative to `angular/portfolio/`**
@@ -69,7 +69,13 @@ src/
 
 - `MainPageService` (`pages/main-page/main-page.service.ts`)
   - `getProjects(language)` — merges the language-independent project data at the bottom of
-    the file (id, tags, image) with that language's project copy from `i18n/translations.ts`.
+    the file (id, tags, image, optional `link`) with that language's project copy from
+    `i18n/translations.ts`. The array order is the card order: the live side projects
+    (HowLongToBuild, WealthCalc) come first, then the client work. Ids are not positions.
+    A project with a public site gets `link: { href, label }` (`ProjectLink` in
+    `models/project.model.ts`); `label` is the bare host shown as the link text, so it is not
+    translated. The card then renders `.project-card__link` (new tab, `aria-label` with
+    `copy.opensInNewTab`). Client projects have no `link`.
   - `sendContactMessage(payload)` — POSTs to FormSubmit; `subject` falls back to
     "Website contact from <name>" when empty. Returns `Observable<string>` (text response).
   - `downloadCV()` — fetches `assets/Viktor_Szoke_CV.pdf` as a blob and triggers a download.
