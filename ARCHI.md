@@ -1,6 +1,6 @@
 # ARCHI.md — PortfolioPage
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_
 
 Personal portfolio site of Viktor Szőke. The live app is the Angular project in
 `angular/portfolio/`. **All commands and paths below are relative to `angular/portfolio/`**
@@ -30,6 +30,39 @@ files) is old static templates and earlier builds. They are not wired into the A
   `''` and redirects everything else there. There is only one page.
 - No environments/config files. The contact endpoint (FormSubmit AJAX URL) is hard-coded in
   `MainPageService`.
+
+## Hosting and security headers
+
+- Deployed on Vercel. The Vercel project settings are not in the repo; the only `package.json`
+  is in `angular/portfolio/`, so that is the project root, and the build comes from Vercel's
+  framework detection. `vercel.json` (in `angular/portfolio/`) sets nothing but `headers`; keep
+  build command and output directory out of it unless the detected defaults stop fitting.
+- `vercel.json` sends the same header set as WealthCalc on every path: CSP, `Referrer-Policy`,
+  `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`,
+  `Cross-Origin-Opener-Policy`. Two deliberate differences:
+  - `Referrer-Policy` is `strict-origin-when-cross-origin`, not `no-referrer`: FormSubmit
+    identifies the sending site by the `Referer` header and refuses requests without one, which
+    would break the contact form. The page is a single URL, so the origin is all that leaks.
+  - No inline-script hashes: the built `index.html` has no inline script (see the trap below).
+- The CSP lists every external origin the page uses. **A new external resource needs a CSP entry
+  in the same change**, or it is blocked in production only (`ng serve` sends no CSP):
+  - `style-src` / `font-src`: Google Fonts (`fonts.googleapis.com` CSS, `fonts.gstatic.com`
+    files; the production build inlines the font CSS into `index.html`, the font files still
+    come from gstatic) and Boxicons on `unpkg.com` (CSS plus its relative font files).
+    `'unsafe-inline'` in `style-src` is needed for Angular's component `<style>` tags and the
+    inlined font CSS.
+  - `connect-src`: `'self'` (CV download, Vercel Analytics beacons) + `https://formsubmit.co`.
+  - `script-src 'self'`: Vercel Analytics loads `/_vercel/insights/script.js` from our own
+    origin in production builds.
+  - `img-src data:`: the Material prebuilt theme contains `data:` SVGs.
+- Trap: Angular's critical-CSS inlining (on by default in production) emits
+  `<link … media="print" onload="this.media='all'">`. `script-src 'self'` blocks that inline
+  handler, so the stylesheet would stay `media="print"` and the page would render unstyled. The
+  production configuration in `angular.json` therefore sets
+  `optimization.styles.inlineCritical: false`; do not turn it back on without adding
+  `'unsafe-hashes'` and the handler's hash to the CSP.
+- `form-action 'none'`: the contact form is sent by `HttpClient`; `ngSubmit` prevents the native
+  submit. A form that really navigates would need its target listed there.
 
 ## Layout
 
@@ -211,6 +244,9 @@ npm install
 npx ng build          # production build; this is the check that matters
 npx ng serve          # dev server on :4200
 ```
+
+`ng serve` sends none of the `vercel.json` headers, so a CSP problem only shows on a Vercel
+deploy (or a local static server that applies them) — check the browser console there.
 
 Known broken / noisy:
 
