@@ -156,7 +156,8 @@ src/
     A project with a public site gets `link: { href, label }` (`ProjectLink` in
     `models/project.model.ts`); `label` is the bare host shown as the link text, so it is not
     translated. The card then renders `.project-card__link` (new tab, `aria-label` with
-    `copy.opensInNewTab`). Client projects have no `link`.
+    `copy.opensInNewTab`). Of the client projects only
+    Agricultural Monitoring (dfarm.eu) has a `link`.
   - `sendContactMessage(payload)` — POSTs to FormSubmit; `subject` falls back to
     "Website contact from <name>" when empty. Returns `Observable<string>` (text response).
   - `downloadCV()` — fetches `assets/Viktor_Szoke_CV.pdf` as a blob and triggers a download.

@@ -91,6 +91,7 @@ const projects: ProjectMeta[] = [
     id: 2,
     tags: ['Angular', 'IoT', 'Dashboards'],
     image: 'assets/illustrations/field-monitoring.svg',
+    link: { href: 'https://dfarm.eu', label: 'dfarm.eu' },
   },
   {
     id: 3,

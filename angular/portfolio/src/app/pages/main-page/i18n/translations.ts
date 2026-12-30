@@ -107,10 +107,10 @@ export interface PageCopy {
 }
 
 const en: PageCopy = {
-  documentTitle: 'Web Design & Angular Development | Viktor Szőke',
+  documentTitle: 'Web Design & Development | Viktor Szőke, Software Engineer',
   metaDescription:
-    'Need a website? I design and build fast, mobile-friendly sites for businesses. Viktor Szőke, frontend engineer in Budapest. Get in touch.',
-  jobTitle: 'Frontend engineer and web designer',
+    'Need a website? I design and build fast, mobile-friendly sites for businesses. Viktor Szőke, software engineer in Budapest. Get in touch.',
+  jobTitle: 'Software engineer and web designer',
   name: 'Viktor Szőke',
   nav: { websites: 'Websites', work: 'Work', about: 'About', contact: 'Contact' },
   resume: 'Résumé',
@@ -119,18 +119,18 @@ const en: PageCopy = {
   skipToContent: 'Skip to content',
   opensInNewTab: 'opens in a new tab',
   hero: {
-    role: 'Viktor Szőke · Websites, web design and Angular apps',
-    portraitAlt: 'Viktor Szőke, frontend engineer and web designer',
+    role: 'Viktor Szőke, Software Engineer · Websites and web design',
+    portraitAlt: 'Viktor Szőke, software engineer and web designer',
     title: 'I make complicated software',
     highlight: 'feel simple.',
     lead: (years) =>
-      `${years} years of frontend, mostly Angular. I also lead and mentor developers.`,
+      `Software engineer with ${years} years of experience, mostly in web apps. I also lead and mentor developers.`,
     sayHi: 'Say hello',
     downloadCv: 'Download CV',
   },
   stats: {
     label: 'Quick facts',
-    years: 'years in frontend',
+    years: 'years of experience',
     angular: 'what I use most',
     remoteValue: 'Remote',
     remote: 'or hybrid, both work',
@@ -274,10 +274,10 @@ const en: PageCopy = {
 };
 
 const de: PageCopy = {
-  documentTitle: 'Website erstellen lassen & Webdesign | Viktor Szőke',
+  documentTitle: 'Website erstellen lassen | Viktor Szőke, Software Engineer',
   metaDescription:
-    'Du brauchst eine Website? Ich gestalte und baue schnelle, mobilfreundliche Seiten für Unternehmen. Viktor Szőke, Frontend-Entwickler. Schreib mir.',
-  jobTitle: 'Frontend-Entwickler und Webdesigner',
+    'Du brauchst eine Website? Ich gestalte und baue schnelle, mobilfreundliche Seiten für Unternehmen. Viktor Szőke, Software Engineer. Schreib mir.',
+  jobTitle: 'Software Engineer und Webdesigner',
   name: 'Viktor Szőke',
   nav: { websites: 'Websites', work: 'Projekte', about: 'Über mich', contact: 'Kontakt' },
   resume: 'Lebenslauf',
@@ -286,18 +286,18 @@ const de: PageCopy = {
   skipToContent: 'Zum Inhalt springen',
   opensInNewTab: 'öffnet in einem neuen Tab',
   hero: {
-    role: 'Viktor Szőke · Websites, Webdesign und Angular-Apps',
-    portraitAlt: 'Viktor Szőke, Frontend-Entwickler und Webdesigner',
+    role: 'Viktor Szőke, Software Engineer · Websites und Webdesign',
+    portraitAlt: 'Viktor Szőke, Software Engineer und Webdesigner',
     title: 'Komplizierte Software,',
     highlight: 'einfach gemacht.',
     lead: (years) =>
-      `${years} Jahre Frontend, meistens Angular. Außerdem leite ich Entwickler an und begleite sie als Mentor.`,
+      `Software Engineer mit ${years} Jahren Erfahrung, vor allem mit Web-Apps. Außerdem leite ich Entwickler an und begleite sie als Mentor.`,
     sayHi: 'Schreib mir',
     downloadCv: 'Lebenslauf herunterladen',
   },
   stats: {
     label: 'Kurz und knapp',
-    years: 'Jahre im Frontend',
+    years: 'Jahre Erfahrung',
     angular: 'mein Hauptwerkzeug',
     remoteValue: 'Remote',
     remote: 'oder hybrid, beides passt',
@@ -448,10 +448,10 @@ const de: PageCopy = {
 };
 
 const hu: PageCopy = {
-  documentTitle: 'Weboldal készítés és webdizájn | Szőke Viktor',
+  documentTitle: 'Weboldal készítés, webdizájn | Szőke Viktor szoftvermérnök',
   metaDescription:
-    'Weboldal kell? Gyors, mobilbarát weboldalakat tervezek és készítek vállalkozásoknak. Szőke Viktor, frontend fejlesztő, Budapest. Írj nyugodtan!',
-  jobTitle: 'Frontend fejlesztő és webdizájner',
+    'Weboldal kell? Gyors, mobilbarát weboldalakat tervezek és készítek vállalkozásoknak. Szőke Viktor, szoftvermérnök, Budapest. Írj nyugodtan!',
+  jobTitle: 'Szoftvermérnök és webdizájner',
   name: 'Szőke Viktor',
   nav: { websites: 'Weboldalak', work: 'Munkák', about: 'Rólam', contact: 'Kapcsolat' },
   resume: 'Önéletrajz',
@@ -460,18 +460,18 @@ const hu: PageCopy = {
   skipToContent: 'Ugrás a tartalomhoz',
   opensInNewTab: 'új lapon nyílik meg',
   hero: {
-    role: 'Szőke Viktor · Weboldalkészítés, webdizájn, Angular appok',
-    portraitAlt: 'Szőke Viktor, frontend fejlesztő és webdizájner',
+    role: 'Szőke Viktor, szoftvermérnök · Weboldalkészítés és webdizájn',
+    portraitAlt: 'Szőke Viktor, szoftvermérnök és webdizájner',
     title: 'A bonyolult szoftvert',
     highlight: 'egyszerűvé teszem.',
     lead: (years) =>
-      `${years} év frontend, főleg Angular. Emellett fejlesztőket vezetek és mentorálok.`,
+      `Szoftvermérnök vagyok ${years} év tapasztalattal, főleg webes appokat építek. Emellett fejlesztőket vezetek és mentorálok.`,
     sayHi: 'Írj nekem',
     downloadCv: 'Önéletrajz letöltése',
   },
   stats: {
     label: 'Röviden',
-    years: 'év frontend tapasztalat',
+    years: 'év tapasztalat',
     angular: 'ezzel dolgozom a legtöbbet',
     remoteValue: 'Remote',
     remote: 'vagy hibrid, mindkettő jó',
