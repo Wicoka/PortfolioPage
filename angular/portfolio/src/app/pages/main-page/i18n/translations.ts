@@ -51,7 +51,6 @@ export interface PageCopy {
   // Appended to the accessible name of links with target="_blank".
   opensInNewTab: string;
   hero: {
-    role: string;
     portraitAlt: string;
     title: string;
     highlight: string;
@@ -119,7 +118,6 @@ const en: PageCopy = {
   skipToContent: 'Skip to content',
   opensInNewTab: 'opens in a new tab',
   hero: {
-    role: 'Viktor Szőke, Software Engineer · Websites and web design',
     portraitAlt: 'Viktor Szőke, software engineer and web designer',
     title: 'I make complicated software',
     highlight: 'feel simple.',
@@ -286,7 +284,6 @@ const de: PageCopy = {
   skipToContent: 'Zum Inhalt springen',
   opensInNewTab: 'öffnet in einem neuen Tab',
   hero: {
-    role: 'Viktor Szőke, Software Engineer · Websites und Webdesign',
     portraitAlt: 'Viktor Szőke, Software Engineer und Webdesigner',
     title: 'Komplizierte Software,',
     highlight: 'einfach gemacht.',
@@ -460,7 +457,6 @@ const hu: PageCopy = {
   skipToContent: 'Ugrás a tartalomhoz',
   opensInNewTab: 'új lapon nyílik meg',
   hero: {
-    role: 'Szőke Viktor, szoftvermérnök · Weboldalkészítés és webdizájn',
     portraitAlt: 'Szőke Viktor, szoftvermérnök és webdizájner',
     title: 'A bonyolult szoftvert',
     highlight: 'egyszerűvé teszem.',
