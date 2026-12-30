@@ -872,6 +872,12 @@ textarea {
   opacity: 1;
 }
 
+// Off screen rather than display: none, which some bots check for.
+.contact-form__trap {
+  position: absolute;
+  left: -9999px;
+}
+
 .contact-form__footer {
   display: flex;
   flex-wrap: wrap;

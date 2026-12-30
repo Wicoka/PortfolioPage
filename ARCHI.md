@@ -31,8 +31,9 @@ files) is old static templates and earlier builds. They are not wired into the A
   its own URL: `/` (English), `/de`, `/hu` (see "SEO and prerendering").
 - `src/main.server.ts` + `app/app.server.module.ts` render the same app in Node. They run only at
   build time (`scripts/prerender.mjs`); production serves static files.
-- No environments/config files. The contact endpoint (FormSubmit AJAX URL) is hard-coded in
-  `MainPageService`.
+- No environments/config files in the app. The only configuration is the contact form's mailbox:
+  `SMTP_USER` and `SMTP_PASSWORD`, environment variables of the Vercel project, read by
+  `api/contact.mjs` (see "Contact form").
 
 ## SEO and prerendering
 
@@ -66,6 +67,26 @@ files) is old static templates and earlier builds. They are not wired into the A
 - `@angular/platform-server` must have exactly the version of the other `@angular/*` packages (its
   peer dependencies are exact), hence the pinned version in `package.json`.
 
+## Contact form
+
+- The form POSTs JSON to `/api/contact` (`MainPageService.sendContactMessage`). `api/contact.mjs`
+  is a Vercel function: it checks the fields and sends the email with `nodemailer` through
+  `smtp.rackhost.hu:465`, logged in as `SMTP_USER`. That mailbox is the sender, the recipient is
+  hard-coded, and the visitor is the `Reply-To`. An empty subject becomes
+  "Website contact from <name>".
+- Answers have no body: 204 sent, 400 refused fields, 500 missing environment variables, 502 the
+  mail server refused or did not answer. The page shows the same error text for all failures. The
+  Vercel function log has the reason for a 500 or 502 (error codes only: the mail server's reply
+  text can quote the visitor's message); a 400 is not logged.
+- It is `.mjs` on purpose: `package.json` has no `"type": "module"`, and a `.ts` file there would
+  be compiled with the Angular `tsconfig.json`.
+- The field length limits are in two places that must match: `MAX_LENGTH` in `api/contact.mjs` and
+  the `maxlength` attributes in the template. The email pattern in `api/contact.mjs` is a copy of
+  Angular's `EMAIL_REGEXP`. If they drift apart, the server refuses what the form accepts.
+- Spam protection is a honeypot field (`website`, moved off screen by `.contact-form__trap`) and
+  the field checks. There is no captcha and no rate limit.
+- Trap: `ng serve` does not run `api/`, so sending fails there with a 404.
+
 ## Hosting and security headers
 
 - Deployed on Vercel. The Vercel project settings are not in the repo; the only `package.json`
@@ -80,9 +101,8 @@ files) is old static templates and earlier builds. They are not wired into the A
 - `vercel.json` sends the same header set as WealthCalc on every path: CSP, `Referrer-Policy`,
   `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`,
   `Cross-Origin-Opener-Policy`. Two deliberate differences:
-  - `Referrer-Policy` is `strict-origin-when-cross-origin`, not `no-referrer`: FormSubmit
-    identifies the sending site by the `Referer` header and refuses requests without one, which
-    would break the contact form. The page is a single URL, so the origin is all that leaks.
+  - `Referrer-Policy` is `strict-origin-when-cross-origin`, not `no-referrer`. It was needed by
+    FormSubmit, the contact form's former backend; nothing in the repo depends on it any more.
   - No inline-script hashes: the built HTML has no inline script to run (see the trap below). The
     JSON-LD is a data block, which `script-src` does not cover.
 - The CSP lists every external origin the page uses. **A new external resource needs a CSP entry
@@ -92,7 +112,7 @@ files) is old static templates and earlier builds. They are not wired into the A
     come from gstatic) and Boxicons on `unpkg.com` (CSS plus its relative font files).
     `'unsafe-inline'` in `style-src` is needed for Angular's component `<style>` tags and the
     inlined font CSS.
-  - `connect-src`: `'self'` (CV download, Vercel Analytics beacons) + `https://formsubmit.co`.
+  - `connect-src 'self'`: CV download, `/api/contact`, Vercel Analytics beacons.
   - `script-src 'self'`: Vercel Analytics loads `/_vercel/insights/script.js` from our own
     origin in production builds.
   - `img-src data:`: the Material prebuilt theme contains `data:` SVGs.
@@ -108,6 +128,7 @@ files) is old static templates and earlier builds. They are not wired into the A
 ## Layout
 
 ```
+api/contact.mjs                    Vercel function behind the contact form (see "Contact form")
 src/
   index.html, styles.scss          global shell + ALL page styles (see Conventions)
   favicon.svg / favicon.ico /      site icon: "VS" monogram on the hero gradient. The SVG is the
@@ -158,8 +179,8 @@ src/
     translated. The card then renders `.project-card__link` (new tab, `aria-label` with
     `copy.opensInNewTab`). Of the client projects only
     Agricultural Monitoring (dfarm.eu) has a `link`.
-  - `sendContactMessage(payload)` — POSTs to FormSubmit; `subject` falls back to
-    "Website contact from <name>" when empty. Returns `Observable<string>` (text response).
+  - `sendContactMessage(payload)` — POSTs to `/api/contact`; completes on success and errors on any
+    refusal (see "Contact form").
   - `downloadCV()` — fetches `assets/Viktor_Szoke_CV.pdf` as a blob and triggers a download.
 - `LanguageService` (`pages/main-page/i18n/language.service.ts`) — `current`, `copy` (the
   active `PageCopy`), `currentPath`, `languages`. `use()` sets the language and is called from the
@@ -277,7 +298,8 @@ src/
   `focus()` alone: it scrolls minimally and can leave the control under the sticky header, so
   focus with `preventScroll` and then `scrollIntoView` (which honours `scroll-padding-top`).
 - Escape closes the mobile menu and returns focus to its toggle (`onEscape`).
-- Form: required fields carry `aria-invalid` + `aria-describedby="contact-form-error"` once
+- Form: `required` accepts a value of only spaces, so required text fields also have
+  `[pattern]="notBlank"`. Required fields carry `aria-invalid` + `aria-describedby="contact-form-error"` once
   touched and invalid; a failed submit focuses the first invalid field. While sending, the
   submit button uses `aria-disabled` (not `disabled`, which would drop keyboard focus) and
   `submitContactForm` ignores repeat submits.

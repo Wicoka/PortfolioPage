@@ -250,6 +250,8 @@
               autocomplete="name"
               [(ngModel)]="contactFormModel.name"
               required
+              [pattern]="notBlank"
+              maxlength="100"
               #nameField="ngModel"
               [attr.aria-invalid]="nameField.invalid && nameField.touched ? 'true' : null"
               [attr.aria-describedby]="nameField.invalid && nameField.touched ? 'contact-form-error' : null"
@@ -264,6 +266,7 @@
               [(ngModel)]="contactFormModel.email"
               required
               email
+              maxlength="254"
               #emailField="ngModel"
               [attr.aria-invalid]="emailField.invalid && emailField.touched ? 'true' : null"
               [attr.aria-describedby]="emailField.invalid && emailField.touched ? 'contact-form-error' : null"
@@ -276,11 +279,17 @@
               name="phone"
               autocomplete="tel"
               [(ngModel)]="contactFormModel.phone"
+              maxlength="50"
             />
           </label>
           <label class="field">
             <span>{{ copy.contact.subject }} <em>{{ copy.contact.optional }}</em></span>
-            <input type="text" name="subject" [(ngModel)]="contactFormModel.subject" />
+            <input
+              type="text"
+              name="subject"
+              [(ngModel)]="contactFormModel.subject"
+              maxlength="150"
+            />
           </label>
         </div>
 
@@ -292,11 +301,24 @@
             [placeholder]="copy.contact.messagePlaceholder"
             [(ngModel)]="contactFormModel.message"
             required
+            [pattern]="notBlank"
+            maxlength="5000"
             #messageField="ngModel"
             [attr.aria-invalid]="messageField.invalid && messageField.touched ? 'true' : null"
             [attr.aria-describedby]="messageField.invalid && messageField.touched ? 'contact-form-error' : null"
           ></textarea>
         </label>
+
+        <!-- Honeypot, see ContactFormPayload.website. -->
+        <div class="contact-form__trap" aria-hidden="true">
+          <input
+            type="text"
+            name="website"
+            tabindex="-1"
+            autocomplete="off"
+            [(ngModel)]="contactFormModel.website"
+          />
+        </div>
 
         <div class="contact-form__footer">
           <button

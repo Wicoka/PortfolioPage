@@ -10,14 +10,16 @@ export interface ContactFormPayload {
   phone: string;
   subject: string;
   message: string;
+  // Honeypot: hidden from visitors, so only bots fill it in. The server refuses it when set.
+  website: string;
 }
 
 @Injectable({
   providedIn: 'root',
 })
 export class MainPageService {
-  private readonly contactEndpoint =
-    'https://formsubmit.co/ajax/viktorszoke@viktorszoke.com';
+  // Vercel function, see api/contact.mjs.
+  private readonly contactEndpoint = '/api/contact';
 
   constructor(private http: HttpClient) {}
 
@@ -38,23 +40,8 @@ export class MainPageService {
     return projects.map((project) => ({ ...project, ...copy[project.id] }));
   }
 
-  sendContactMessage(payload: ContactFormPayload): Observable<string> {
-    return this.http.post(
-      this.contactEndpoint,
-      {
-        name: payload.name,
-        email: payload.email,
-        phone: payload.phone,
-        message: payload.message,
-        _subject: payload.subject.trim() || `Website contact from ${payload.name}`,
-      },
-      {
-        headers: {
-          Accept: 'application/json',
-        },
-      responseType: 'text',
-      }
-    );
+  sendContactMessage(payload: ContactFormPayload): Observable<void> {
+    return this.http.post<void>(this.contactEndpoint, payload);
   }
 }
 

@@ -55,6 +55,10 @@ export class MainPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   readonly socialLinks = SOCIAL_LINKS;
 
+  // `required` alone accepts a field with only spaces in it, which the server refuses. A string that
+  // matches the whole value, because Angular also writes it to the native `pattern` attribute.
+  readonly notBlank = '[\\s\\S]*\\S[\\s\\S]*';
+
   projects: Project[] = [];
   contactFormModel: ContactFormPayload = this.createEmptyContactForm();
   isSubmitting = false;
@@ -206,6 +210,9 @@ export class MainPageComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       error: () => {
         this.submitStatus = 'error';
+        // If autofill put something in the honeypot, the visitor cannot see or clear it, and every
+        // retry would be refused.
+        this.contactFormModel.website = '';
         this.isSubmitting = false;
       },
     });
@@ -253,6 +260,7 @@ export class MainPageComponent implements OnInit, AfterViewInit, OnDestroy {
       phone: '',
       subject: '',
       message: '',
+      website: '',
     };
   }
 
