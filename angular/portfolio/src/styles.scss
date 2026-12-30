@@ -466,6 +466,14 @@ textarea {
   max-width: 88rem;
 }
 
+.hero__role {
+  margin: 0 0 1.6rem;
+  color: var(--text-soft);
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
 .hero h1 {
   margin: 0;
   font-family: var(--font-display);
@@ -758,6 +766,44 @@ textarea {
   line-height: 1.5;
 }
 
+// Directly under a section heading, which already brings its own bottom margin.
+.services--first {
+  margin-top: 0;
+}
+
+/* ---------- Websites (FAQ) ---------- */
+
+.faq {
+  margin-top: 6.4rem;
+}
+
+.faq h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.8rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.faq__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3.2rem;
+  margin: 2.4rem 0 4rem;
+}
+
+.faq dt {
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.faq dd {
+  margin: 0.8rem 0 0;
+  color: var(--text-soft);
+  font-size: 1.6rem;
+  line-height: 1.5;
+}
+
 /* ---------- Contact ---------- */
 
 .contact-form {
@@ -1007,6 +1053,15 @@ textarea {
   .services {
     gap: 2.4rem;
     margin-top: 5.6rem;
+  }
+
+  .services--first {
+    margin-top: 0;
+  }
+
+  .faq__list {
+    grid-template-columns: 1fr;
+    gap: 2.4rem;
   }
 
   .project-card,

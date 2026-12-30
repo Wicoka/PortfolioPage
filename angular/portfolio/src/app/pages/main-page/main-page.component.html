@@ -2,11 +2,11 @@
 <app-seasonal-theme></app-seasonal-theme>
 
 <div class="portfolio-page">
-  <a class="skip-link" href="#main" (click)="skipToContent($event)">{{ copy.skipToContent }}</a>
+  <a class="skip-link" [href]="sectionHref('main')" (click)="skipToContent($event)">{{ copy.skipToContent }}</a>
 
   <header class="site-header" [class.site-header--elevated]="isHeaderElevated || mobileMenuOpen">
     <div class="site-header__inner">
-      <a class="brand" href="#home" (click)="closeMobileMenu()">
+      <a class="brand" [href]="sectionHref('home')" (click)="closeMobileMenu()">
         {{ copy.name }}
       </a>
 
@@ -14,7 +14,7 @@
         <nav id="site-nav" class="site-nav" [class.site-nav--open]="mobileMenuOpen">
           <a
             *ngFor="let id of navItems"
-            [href]="'#' + id"
+            [href]="sectionHref(id)"
             [class.is-active]="activeSection === id"
             [attr.aria-current]="activeSection === id ? 'true' : null"
             (click)="closeMobileMenu()"
@@ -27,19 +27,20 @@
         </nav>
 
         <div class="lang-switch" role="group" [attr.aria-label]="copy.languageLabel">
-          <button
+          <a
             *ngFor="let language of languages"
             class="lang-switch__option"
-            type="button"
+            [routerLink]="language.path"
             [class.is-active]="currentLanguage === language.code"
-            [attr.aria-pressed]="currentLanguage === language.code"
+            [attr.aria-current]="currentLanguage === language.code ? 'page' : null"
             [attr.aria-label]="language.label"
             [attr.lang]="language.code"
+            [attr.hreflang]="language.code"
             [title]="language.label"
-            (click)="setLanguage(language.code)"
+            (click)="rememberLanguage(language.code)"
           >
             {{ language.flag }}
-          </button>
+          </a>
         </div>
 
         <button
@@ -59,7 +60,9 @@
 
   <main class="page-main" id="main" #main tabindex="-1">
     <section class="hero" id="home" #home tabindex="-1">
-      <div class="hero__copy" [ngsReveal]="{ origin: 'bottom' }">
+      <!-- No [ngsReveal] here: the prerendered text is already visible, a reveal would blink it. -->
+      <div class="hero__copy">
+        <p class="hero__role">{{ copy.hero.role }}</p>
         <h1>
           {{ copy.hero.title }}
           <span class="gradient-text">{{ copy.hero.highlight }}</span>
@@ -78,7 +81,13 @@
       </div>
 
       <div class="hero__portrait">
-        <img src="assets/portrait.webp" [alt]="copy.name" width="666" height="1000" />
+        <img
+          src="assets/portrait.webp"
+          [alt]="copy.hero.portraitAlt"
+          width="666"
+          height="1000"
+          fetchpriority="high"
+        />
       </div>
     </section>
 
@@ -94,6 +103,38 @@
       <div class="stat" [ngsReveal]="{ origin: 'bottom' }">
         <strong>{{ copy.stats.remoteValue }}</strong>
         <span>{{ copy.stats.remote }}</span>
+      </div>
+    </section>
+
+    <section class="section" id="websites" #websites tabindex="-1">
+      <header class="section-heading" [ngsReveal]="{ origin: 'bottom' }">
+        <span class="eyebrow">{{ copy.websites.eyebrow }}</span>
+        <h2>{{ copy.websites.heading }}</h2>
+        <p>{{ copy.websites.lead }}</p>
+      </header>
+
+      <div class="services services--first">
+        <article
+          class="service"
+          *ngFor="let service of copy.websites.services; trackBy: trackByIndex"
+          [ngsReveal]="{ origin: 'bottom' }"
+        >
+          <h3>{{ service.title }}</h3>
+          <p>{{ service.description }}</p>
+        </article>
+      </div>
+
+      <div class="faq" [ngsReveal]="{ origin: 'bottom' }">
+        <h3>{{ copy.websites.faqHeading }}</h3>
+        <dl class="faq__list">
+          <div *ngFor="let item of copy.websites.faq; trackBy: trackByIndex">
+            <dt>{{ item.title }}</dt>
+            <dd>{{ item.description }}</dd>
+          </div>
+        </dl>
+        <button class="button button--primary" type="button" (click)="scrollToElement('contact')">
+          {{ copy.websites.cta }}
+        </button>
       </div>
     </section>
 

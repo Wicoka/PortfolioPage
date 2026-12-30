@@ -1,19 +1,32 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   AfterViewInit,
   Component,
   ElementRef,
   HostListener,
+  Inject,
+  OnDestroy,
   OnInit,
+  PLATFORM_ID,
   ViewChild,
 } from '@angular/core';
 import { NgForm } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { NgsRevealConfig } from 'ngx-scrollreveal';
+import { Subscription } from 'rxjs';
 import { LanguageService } from './i18n/language.service';
-import { Language, LanguageOption, PageCopy } from './i18n/translations';
+import {
+  FALLBACK_LANGUAGE,
+  isLanguage,
+  Language,
+  LanguageOption,
+  PageCopy,
+} from './i18n/translations';
 import { ContactFormPayload, MainPageService } from './main-page.service';
 import { Project } from './models/project.model';
+import { SOCIAL_LINKS } from './social-links';
 
-type SectionId = 'home' | 'work' | 'about' | 'contact';
+type SectionId = 'home' | 'websites' | 'work' | 'about' | 'contact';
 
 type NavKey = keyof PageCopy['nav'];
 type SubmitStatus = 'success' | 'error' | null;
@@ -21,19 +34,14 @@ type SubmitStatus = 'success' | 'error' | null;
 // Required fields in DOM order; the first invalid one gets focus on a failed submit.
 const REQUIRED_FIELDS = ['name', 'email', 'message'] as const;
 
-interface SocialLink {
-  label: string;
-  href: string;
-  icon: string;
-}
-
 @Component({
   selector: 'app-main-page',
   templateUrl: './main-page.component.html',
   styleUrls: ['./main-page.component.scss'],
 })
-export class MainPageComponent implements OnInit, AfterViewInit {
+export class MainPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('home') home?: ElementRef<HTMLElement>;
+  @ViewChild('websites') websites?: ElementRef<HTMLElement>;
   @ViewChild('work') work?: ElementRef<HTMLElement>;
   @ViewChild('about') about?: ElementRef<HTMLElement>;
   @ViewChild('contact') contact?: ElementRef<HTMLElement>;
@@ -43,30 +51,9 @@ export class MainPageComponent implements OnInit, AfterViewInit {
   readonly date = new Date();
   readonly experience = this.date.getFullYear() - 2018;
 
-  readonly navItems: Array<SectionId & NavKey> = ['work', 'about', 'contact'];
+  readonly navItems: Array<SectionId & NavKey> = ['websites', 'work', 'about', 'contact'];
 
-  socialLinks: SocialLink[] = [
-    {
-      label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/viktor-szőke-2a680112a/',
-      icon: 'bxl-linkedin',
-    },
-    {
-      label: 'Instagram',
-      href: 'https://www.instagram.com/szoke.viktor95/',
-      icon: 'bxl-instagram-alt',
-    },
-    {
-      label: 'Twitter',
-      href: 'https://twitter.com/Wicoka00',
-      icon: 'bxl-twitter',
-    },
-    {
-      label: 'Facebook',
-      href: 'https://www.facebook.com/100000383629148',
-      icon: 'bxl-facebook',
-    },
-  ];
+  readonly socialLinks = SOCIAL_LINKS;
 
   projects: Project[] = [];
   contactFormModel: ContactFormPayload = this.createEmptyContactForm();
@@ -77,15 +64,21 @@ export class MainPageComponent implements OnInit, AfterViewInit {
   activeSection: SectionId = 'home';
   isHeaderElevated = false;
 
-  private readonly prefersReducedMotion = window.matchMedia(
-    '(prefers-reduced-motion: reduce)'
-  ).matches;
+  private readonly isBrowser: boolean;
+  private readonly prefersReducedMotion: boolean;
+  private languageChanges?: Subscription;
 
   constructor(
+    @Inject(PLATFORM_ID) platformId: object,
+    private readonly route: ActivatedRoute,
     private readonly mainPageService: MainPageService,
     private readonly languageService: LanguageService,
     config: NgsRevealConfig
   ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+    this.prefersReducedMotion =
+      this.isBrowser && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     config.duration = this.prefersReducedMotion ? 0 : 900;
     config.distance = this.prefersReducedMotion ? '0px' : '24px';
     config.easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -106,11 +99,21 @@ export class MainPageComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.loadProjects();
+    this.languageChanges = this.route.paramMap.subscribe((params) => {
+      const language = params.get('language');
+      this.languageService.use(isLanguage(language) ? language : FALLBACK_LANGUAGE);
+      this.loadProjects();
+    });
   }
 
   ngAfterViewInit(): void {
-    setTimeout(() => this.updateActiveSection(), 0);
+    if (this.isBrowser) {
+      setTimeout(() => this.updateActiveSection(), 0);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.languageChanges?.unsubscribe();
   }
 
   @HostListener('window:scroll')
@@ -130,9 +133,14 @@ export class MainPageComponent implements OnInit, AfterViewInit {
     this.menuToggle?.nativeElement.focus();
   }
 
-  setLanguage(language: Language): void {
-    this.languageService.setLanguage(language);
-    this.loadProjects();
+  // The link itself navigates; this only makes the pick stick for the next visit to `/`.
+  rememberLanguage(language: Language): void {
+    this.languageService.remember(language);
+  }
+
+  // With <base href="/"> a bare "#work" would point at the English page from /de and /hu.
+  sectionHref(id: SectionId | 'main'): string {
+    return `${this.languageService.currentPath}#${id}`;
   }
 
   // Lists are rebuilt on a language switch; tracking keeps the DOM nodes,
@@ -227,6 +235,8 @@ export class MainPageComponent implements OnInit, AfterViewInit {
     switch (id) {
       case 'home':
         return this.home;
+      case 'websites':
+        return this.websites;
       case 'work':
         return this.work;
       case 'about':
@@ -247,7 +257,7 @@ export class MainPageComponent implements OnInit, AfterViewInit {
   }
 
   private updateActiveSection(): void {
-    const sections: SectionId[] = ['home', 'work', 'about', 'contact'];
+    const sections: SectionId[] = ['home', 'websites', 'work', 'about', 'contact'];
     const scrolledToBottom =
       window.innerHeight + window.scrollY >=
       document.documentElement.scrollHeight - 2;

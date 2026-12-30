@@ -16,7 +16,15 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [
+    RouterModule.forRoot(routes, {
+      // Keeps the prerendered page on screen until the lazy route is ready.
+      initialNavigation: 'enabledBlocking',
+      // Makes a guard's redirect (`/` -> `/hu`) replace the history entry instead of adding one,
+      // so Back leaves the site rather than landing on `/`.
+      urlUpdateStrategy: 'eager',
+    }),
+  ],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

@@ -3,14 +3,18 @@ export type Language = 'en' | 'de' | 'hu';
 export interface LanguageOption {
   code: Language;
   flag: string;
-  // Native name, used as the button's accessible label.
+  // Native name, used as the link's accessible label.
   label: string;
+  // The language's own URL; English lives at the root.
+  path: string;
+  // Open Graph locale.
+  locale: string;
 }
 
 export const LANGUAGES: LanguageOption[] = [
-  { code: 'en', flag: '🇬🇧', label: 'English' },
-  { code: 'de', flag: '🇩🇪', label: 'Deutsch' },
-  { code: 'hu', flag: '🇭🇺', label: 'Magyar' },
+  { code: 'en', flag: '🇬🇧', label: 'English', path: '/', locale: 'en_US' },
+  { code: 'de', flag: '🇩🇪', label: 'Deutsch', path: '/de', locale: 'de_DE' },
+  { code: 'hu', flag: '🇭🇺', label: 'Magyar', path: '/hu', locale: 'hu_HU' },
 ];
 
 // Used when the device language is not one of the supported ones.
@@ -34,9 +38,12 @@ interface CardCopy {
 }
 
 export interface PageCopy {
+  // Search result title and snippet: about 60 and 155 characters fit.
   documentTitle: string;
+  metaDescription: string;
+  jobTitle: string;
   name: string;
-  nav: { work: string; about: string; contact: string };
+  nav: { websites: string; work: string; about: string; contact: string };
   resume: string;
   menuLabel: string;
   languageLabel: string;
@@ -44,6 +51,8 @@ export interface PageCopy {
   // Appended to the accessible name of links with target="_blank".
   opensInNewTab: string;
   hero: {
+    role: string;
+    portraitAlt: string;
     title: string;
     highlight: string;
     lead: (years: number) => string;
@@ -56,6 +65,16 @@ export interface PageCopy {
     angular: string;
     remoteValue: string;
     remote: string;
+  };
+  websites: {
+    eyebrow: string;
+    heading: string;
+    lead: string;
+    services: CardCopy[];
+    faqHeading: string;
+    // title = question, description = answer.
+    faq: CardCopy[];
+    cta: string;
   };
   work: { eyebrow: string; heading: string; technologiesLabel: string };
   about: {
@@ -88,15 +107,20 @@ export interface PageCopy {
 }
 
 const en: PageCopy = {
-  documentTitle: 'Viktor Szőke | Angular Frontend Engineer',
+  documentTitle: 'Web Design & Angular Development | Viktor Szőke',
+  metaDescription:
+    'Need a website? I design and build fast, mobile-friendly sites for businesses. Viktor Szőke, frontend engineer in Budapest. Get in touch.',
+  jobTitle: 'Frontend engineer and web designer',
   name: 'Viktor Szőke',
-  nav: { work: 'Work', about: 'About', contact: 'Contact' },
+  nav: { websites: 'Websites', work: 'Work', about: 'About', contact: 'Contact' },
   resume: 'Résumé',
   menuLabel: 'Toggle menu',
   languageLabel: 'Language',
   skipToContent: 'Skip to content',
   opensInNewTab: 'opens in a new tab',
   hero: {
+    role: 'Viktor Szőke · Websites, web design and Angular apps',
+    portraitAlt: 'Viktor Szőke, frontend engineer and web designer',
     title: 'I make complicated software',
     highlight: 'feel simple.',
     lead: (years) =>
@@ -110,6 +134,55 @@ const en: PageCopy = {
     angular: 'what I use most',
     remoteValue: 'Remote',
     remote: 'or hybrid, both work',
+  },
+  websites: {
+    eyebrow: 'Websites and web design',
+    heading: 'Need a website? Just get in touch.',
+    lead: "I design and build websites for businesses, freelancers and anyone who needs a good one. Write to me even if all you have is an idea.",
+    services: [
+      {
+        title: 'New websites',
+        description:
+          'Portfolio, landing page or company site, built from scratch. Works as well on a phone as on a desktop.',
+      },
+      {
+        title: 'Web design',
+        description: 'A clean look made for your business, not a template everyone has seen.',
+      },
+      {
+        title: 'Website redesign',
+        description:
+          "Old, slow or falling apart on mobile? I'll go through it and rebuild what doesn't work.",
+      },
+      {
+        title: 'Search engine basics (SEO)',
+        description:
+          'Fast loading, solid structure and clear text, so Google understands what your site is about.',
+      },
+    ],
+    faqHeading: 'Common questions',
+    faq: [
+      {
+        title: 'How much does a website cost?',
+        description:
+          "It depends on the size and on what it has to do. Tell me briefly what you need and I'll give you a price.",
+      },
+      {
+        title: 'How long does it take?',
+        description:
+          'A one-page site is quick, a bigger one needs more time. We agree on a deadline before I start.',
+      },
+      {
+        title: 'What should I write in my first message?',
+        description:
+          "A few sentences are enough: what you do, what the site is for, and a site you like, if you have one. We'll work out the rest together.",
+      },
+      {
+        title: 'Do we have to meet in person?',
+        description: "No. I'm based in Budapest, but we can sort out everything online.",
+      },
+    ],
+    cta: 'Tell me about your website',
   },
   work: {
     eyebrow: 'Work',
@@ -201,15 +274,20 @@ const en: PageCopy = {
 };
 
 const de: PageCopy = {
-  documentTitle: 'Viktor Szőke | Angular Frontend Engineer',
+  documentTitle: 'Website erstellen lassen & Webdesign | Viktor Szőke',
+  metaDescription:
+    'Du brauchst eine Website? Ich gestalte und baue schnelle, mobilfreundliche Seiten für Unternehmen. Viktor Szőke, Frontend-Entwickler. Schreib mir.',
+  jobTitle: 'Frontend-Entwickler und Webdesigner',
   name: 'Viktor Szőke',
-  nav: { work: 'Projekte', about: 'Über mich', contact: 'Kontakt' },
+  nav: { websites: 'Websites', work: 'Projekte', about: 'Über mich', contact: 'Kontakt' },
   resume: 'Lebenslauf',
   menuLabel: 'Menü ein- oder ausblenden',
   languageLabel: 'Sprache',
   skipToContent: 'Zum Inhalt springen',
   opensInNewTab: 'öffnet in einem neuen Tab',
   hero: {
+    role: 'Viktor Szőke · Websites, Webdesign und Angular-Apps',
+    portraitAlt: 'Viktor Szőke, Frontend-Entwickler und Webdesigner',
     title: 'Komplizierte Software,',
     highlight: 'einfach gemacht.',
     lead: (years) =>
@@ -223,6 +301,56 @@ const de: PageCopy = {
     angular: 'mein Hauptwerkzeug',
     remoteValue: 'Remote',
     remote: 'oder hybrid, beides passt',
+  },
+  websites: {
+    eyebrow: 'Websites und Webdesign',
+    heading: 'Du brauchst eine Website? Melde dich gern.',
+    lead: 'Ich gestalte und baue Websites für Unternehmen, Selbstständige und alle, die eine gute Seite brauchen. Schreib mir auch dann, wenn es bisher nur eine Idee gibt.',
+    services: [
+      {
+        title: 'Website erstellen',
+        description:
+          'Portfolio, Landingpage oder Firmenwebsite, von Grund auf gebaut. Funktioniert am Handy genauso gut wie am Rechner.',
+      },
+      {
+        title: 'Webdesign',
+        description:
+          'Ein klares Design, das zu deinem Unternehmen passt, statt einer Vorlage, die jeder kennt.',
+      },
+      {
+        title: 'Website überarbeiten',
+        description:
+          'Alt, langsam oder am Handy kaputt? Ich sehe sie mir an und baue neu, was nicht funktioniert.',
+      },
+      {
+        title: 'Suchmaschinenoptimierung (SEO)',
+        description:
+          'Kurze Ladezeiten, saubere Struktur und klare Texte, damit Google versteht, worum es auf deiner Seite geht.',
+      },
+    ],
+    faqHeading: 'Häufige Fragen',
+    faq: [
+      {
+        title: 'Was kostet eine Website?',
+        description:
+          'Das hängt von der Größe ab und davon, was sie können muss. Schreib mir kurz, was du brauchst, und ich nenne dir einen Preis.',
+      },
+      {
+        title: 'Wie lange dauert es?',
+        description:
+          'Eine einzelne Seite geht schnell, eine größere Website braucht mehr Zeit. Den Termin legen wir fest, bevor ich anfange.',
+      },
+      {
+        title: 'Was schreibe ich in die erste Nachricht?',
+        description:
+          'Ein paar Sätze reichen: was du machst, wofür die Website ist und, falls du eine hast, eine Seite, die dir gefällt. Den Rest klären wir gemeinsam.',
+      },
+      {
+        title: 'Müssen wir uns persönlich treffen?',
+        description: 'Nein. Ich lebe in Budapest, aber wir können alles online klären.',
+      },
+    ],
+    cta: 'Erzähl mir von deiner Website',
   },
   work: {
     eyebrow: 'Projekte',
@@ -320,15 +448,20 @@ const de: PageCopy = {
 };
 
 const hu: PageCopy = {
-  documentTitle: 'Szőke Viktor | Angular frontend fejlesztő',
+  documentTitle: 'Weboldal készítés és webdizájn | Szőke Viktor',
+  metaDescription:
+    'Weboldal kell? Gyors, mobilbarát weboldalakat tervezek és készítek vállalkozásoknak. Szőke Viktor, frontend fejlesztő, Budapest. Írj nyugodtan!',
+  jobTitle: 'Frontend fejlesztő és webdizájner',
   name: 'Szőke Viktor',
-  nav: { work: 'Munkák', about: 'Rólam', contact: 'Kapcsolat' },
+  nav: { websites: 'Weboldalak', work: 'Munkák', about: 'Rólam', contact: 'Kapcsolat' },
   resume: 'Önéletrajz',
   menuLabel: 'Menü megnyitása vagy bezárása',
   languageLabel: 'Nyelv',
   skipToContent: 'Ugrás a tartalomhoz',
   opensInNewTab: 'új lapon nyílik meg',
   hero: {
+    role: 'Szőke Viktor · Weboldalkészítés, webdizájn, Angular appok',
+    portraitAlt: 'Szőke Viktor, frontend fejlesztő és webdizájner',
     title: 'A bonyolult szoftvert',
     highlight: 'egyszerűvé teszem.',
     lead: (years) =>
@@ -342,6 +475,56 @@ const hu: PageCopy = {
     angular: 'ezzel dolgozom a legtöbbet',
     remoteValue: 'Remote',
     remote: 'vagy hibrid, mindkettő jó',
+  },
+  websites: {
+    eyebrow: 'Weboldalkészítés és webdizájn',
+    heading: 'Weboldal kell? Keress meg nyugodtan.',
+    lead: 'Weboldalakat tervezek és készítek cégeknek, egyéni vállalkozóknak és bárkinek, akinek jó oldalra van szüksége. Akkor is írj, ha még csak ötleted van.',
+    services: [
+      {
+        title: 'Weboldal készítés',
+        description:
+          'Bemutatkozó oldal, landing oldal vagy céges weboldal, a nulláról. Telefonon is ugyanolyan jól működik, mint gépen.',
+      },
+      {
+        title: 'Webdizájn',
+        description:
+          'Letisztult megjelenés a te vállalkozásodhoz, nem egy sablon, amit már mindenki látott.',
+      },
+      {
+        title: 'Weboldal felújítás',
+        description:
+          'Régi, lassú, vagy szétesik mobilon? Átnézem, és újraépítem, ami nem működik.',
+      },
+      {
+        title: 'Keresőoptimalizálás (SEO)',
+        description:
+          'Gyors betöltés, rendezett szerkezet és érthető szövegek, hogy a Google is tudja, miről szól az oldalad.',
+      },
+    ],
+    faqHeading: 'Gyakori kérdések',
+    faq: [
+      {
+        title: 'Mennyibe kerül egy weboldal?',
+        description:
+          'Attól függ, mekkora, és mit kell tudnia. Írd le röviden, mire van szükséged, és mondok rá egy árat.',
+      },
+      {
+        title: 'Mennyi idő alatt készül el?',
+        description:
+          'Egy egyoldalas weboldal gyorsan megvan, egy nagyobbhoz több idő kell. A határidőt még a munka előtt megbeszéljük.',
+      },
+      {
+        title: 'Mit írjak az első üzenetben?',
+        description:
+          'Elég pár mondat: mivel foglalkozol, mire kell az oldal, és ha van olyan weboldal, ami tetszik, azt is küldd el. A többit közösen kitaláljuk.',
+      },
+      {
+        title: 'Kell személyesen találkoznunk?',
+        description: 'Nem. Budapesten élek, de mindent el tudunk intézni online is.',
+      },
+    ],
+    cta: 'Mesélj a weboldaladról',
   },
   work: {
     eyebrow: 'Munkák',

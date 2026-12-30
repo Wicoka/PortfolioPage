@@ -1,6 +1,6 @@
 # ARCHI.md — PortfolioPage
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-30_
 
 Personal portfolio site of Viktor Szőke. The live app is the Angular project in
 `angular/portfolio/`. **All commands and paths below are relative to `angular/portfolio/`**
@@ -27,23 +27,64 @@ files) is old static templates and earlier builds. They are not wired into the A
 ## Startup and config
 
 - `src/main.ts` bootstraps `AppModule`; `app-routing.module.ts` lazy-loads `MainPageModule` on
-  `''` and redirects everything else there. There is only one page.
+  `''` and redirects everything else there. There is only one page, in three languages, each on
+  its own URL: `/` (English), `/de`, `/hu` (see "SEO and prerendering").
+- `src/main.server.ts` + `app/app.server.module.ts` render the same app in Node. They run only at
+  build time (`scripts/prerender.mjs`); production serves static files.
 - No environments/config files. The contact endpoint (FormSubmit AJAX URL) is hard-coded in
   `MainPageService`.
+
+## SEO and prerendering
+
+- `npm run build` = `ng build` (browser bundle) → `ng run portfolio:server` (Node bundle in
+  `dist-server/`, deleted afterwards) → `scripts/prerender.mjs`, which writes
+  `dist/portfolio/index.html`, `de/index.html`, `hu/index.html` and `sitemap.xml`. The script
+  fails the build when a page comes out without its `h1`, canonical, description or JSON-LD: the
+  router swallows errors thrown while rendering, so an empty page would otherwise go unnoticed.
+- The language follows the URL, not the visitor, because Google indexes one language per URL.
+  `languageMatcher` (`i18n/language-route.ts`) is one route for all languages on purpose: the
+  router then reuses the component, so scroll position and form input survive a switch.
+  `preferredLanguageGuard` sends a visitor who arrives at `/` to their stored or device language;
+  only on the first navigation, otherwise picking English could bounce back.
+- `SeoService` (`seo/seo.service.ts`) owns the language-dependent part of `<head>`: title,
+  description, canonical, hreflang, `og:*` texts and the JSON-LD graph (WebSite, ProfilePage,
+  Person, one Service per `copy.websites.services` item). The language-independent tags are in
+  `index.html`. The site's host is the `SITE_ORIGIN` constant there; `robots.txt` and the
+  `og:image` in `index.html` repeat it.
+- Adding a language: a `LANGUAGES` entry (with `path` and `locale`) and its `PageCopy`. Routes,
+  hreflang, prerendering and the sitemap follow from `LANGUAGES`.
+- Trap: with `<base href="/">` a bare `href="#work"` points at `/#work`, which leaves `/hu`. Use
+  `sectionHref(id)` for in-page links.
+- Trap: code that runs during rendering has no real browser. `window`, `navigator`,
+  `localStorage` and `matchMedia` need an `isPlatformBrowser` check; use the injected `DOCUMENT`
+  instead of the global `document`; domino has no `dataset` (use `setAttribute`).
+- Trap: `[ngsReveal]` puts `visibility: hidden` on its host until ScrollReveal runs. The prerender
+  script strips it from the static HTML. The hero has no `[ngsReveal]`: it is already on screen
+  when the app takes over, so a reveal would blink it.
+- Anything that depends on the date is frozen at build time in the static HTML until the app
+  starts (years of experience, footer year). Seasonal looks are off while prerendering.
+- `@angular/platform-server` must have exactly the version of the other `@angular/*` packages (its
+  peer dependencies are exact), hence the pinned version in `package.json`.
 
 ## Hosting and security headers
 
 - Deployed on Vercel. The Vercel project settings are not in the repo; the only `package.json`
   is in `angular/portfolio/`, so that is the project root, and the build comes from Vercel's
-  framework detection. `vercel.json` (in `angular/portfolio/`) sets nothing but `headers`; keep
-  build command and output directory out of it unless the detected defaults stop fitting.
+  framework detection. `vercel.json` (in `angular/portfolio/`) sets nothing but `headers` and
+  `trailingSlash: false` (`/hu/` redirects to `/hu`, the canonical form); keep build command and
+  output directory out of it unless the detected defaults stop fitting. Vercel has to run
+  `npm run build` (its default when the script exists); a bare `ng build` still works but ships
+  the page without prerendered HTML and sitemap. The detection expects a single folder in `dist/`,
+  which is why the server bundle goes to `dist-server/`.
+- The site lives on `www.viktorszoke.com`; the bare domain redirects there.
 - `vercel.json` sends the same header set as WealthCalc on every path: CSP, `Referrer-Policy`,
   `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`,
   `Cross-Origin-Opener-Policy`. Two deliberate differences:
   - `Referrer-Policy` is `strict-origin-when-cross-origin`, not `no-referrer`: FormSubmit
     identifies the sending site by the `Referer` header and refuses requests without one, which
     would break the contact form. The page is a single URL, so the origin is all that leaks.
-  - No inline-script hashes: the built `index.html` has no inline script (see the trap below).
+  - No inline-script hashes: the built HTML has no inline script to run (see the trap below). The
+    JSON-LD is a data block, which `script-src` does not cover.
 - The CSP lists every external origin the page uses. **A new external resource needs a CSP entry
   in the same change**, or it is blocked in production only (`ng serve` sends no CSP):
   - `style-src` / `font-src`: Google Fonts (`fonts.googleapis.com` CSS, `fonts.gstatic.com`
@@ -73,6 +114,9 @@ src/
   apple-touch-icon.png             source; the .ico (16+32) and the 180px touch icon are rasters
                                    of it (touch icon without rounded corners, iOS adds them).
                                    New root-level files must also be listed in angular.json assets.
+  og-image.png                     link preview image, 1200x630; source: scripts/og-image.html
+  robots.txt                       points to the generated sitemap.xml
+  main.server.ts                   entry of the build-time renderer
   assets/                          images, CV pdf (portrait.webp is the one used by the hero)
   assets/illustrations/            hand-written SVG mockups (project cards, About); see Conventions.
                                    The older PNGs/JPG in assets/ (robot, language-exam, webshop-*,
@@ -80,11 +124,15 @@ src/
   app/
     app.module.ts / app-routing    root, lazy route to main-page
     pages/main-page/
-      main-page.component.*        the whole one-page site: header, hero, work, about, contact
+      main-page.component.*        the whole one-page site: header, hero, websites, work, about,
+                                   contact
       main-page.service.ts         CV download, project data, contact form POST
       models/project.model.ts      Project interface
       i18n/translations.ts         ALL page copy, per language (en/de/hu)
-      i18n/language.service.ts     active language, persistence, <html lang> + document.title
+      i18n/language.service.ts     active language, stored pick, device language
+      i18n/language-route.ts       URL matcher for /, /de, /hu + first-visit redirect
+      seo/seo.service.ts           <html lang>, title, meta, canonical, hreflang, JSON-LD
+      social-links.ts              SOCIAL_LINKS: footer icons + sameAs in the JSON-LD
       components/ambient-background/   fixed, pointer-reactive background
       directives/spotlight.directive.ts  per-element cursor highlight
       seasonal/                    date-driven holiday looks (see Reusable inventory)
@@ -96,7 +144,7 @@ src/
       components/project-dialog/   ORPHANED: not declared in any module, not built
 ```
 
-`dist/`, `.angular/` and `node_modules/` are generated.
+`dist/`, `dist-server/`, `.angular/` and `node_modules/` are generated.
 
 ## Reusable inventory
 
@@ -113,15 +161,16 @@ src/
     "Website contact from <name>" when empty. Returns `Observable<string>` (text response).
   - `downloadCV()` — fetches `assets/Viktor_Szoke_CV.pdf` as a blob and triggers a download.
 - `LanguageService` (`pages/main-page/i18n/language.service.ts`) — `current`, `copy` (the
-  active `PageCopy`), `languages` (flag + native name), `setLanguage()`. Starting language,
-  in order: the visitor's earlier pick (stored in `localStorage` as `portfolio.language`,
-  wrapped in try/catch, validated with `isLanguage()`), then the first supported entry of
-  `navigator.languages` (matched on the primary subtag, so `de-AT` → `de`), then
-  `FALLBACK_LANGUAGE` (English).
+  active `PageCopy`), `currentPath`, `languages`. `use()` sets the language and is called from the
+  route parameter only; to switch, navigate to the language's `path`. `remember()` stores an
+  explicit pick in `localStorage` as `portfolio.language`. `preferred()` is what `/` redirects to:
+  the stored pick, then the first supported entry of `navigator.languages` (matched on the primary
+  subtag, so `de-AT` → `de`), then `FALLBACK_LANGUAGE` (English).
 - `i18n/translations.ts` — `PageCopy` interface and one object per language. Adding a string
   means adding it to the interface, so every language fails to compile until it is filled in.
   Project copy is keyed by `ProjectId`, a literal union, for the same reason: add the id there
   when adding a project. Strings that need a value take a function (`hero.lead(years)`).
+  `documentTitle` and `metaDescription` are the search result: keep them near 60 / 155 characters.
 - `AmbientBackgroundComponent` (`<app-ambient-background>`) — fixed full-viewport layer. It
   writes three CSS custom properties on `document.documentElement`, eased toward the pointer
   in a `requestAnimationFrame` loop that runs outside `NgZone` and stops once settled:
@@ -241,7 +290,8 @@ src/
 
 ```bash
 npm install
-npx ng build          # production build; this is the check that matters
+npm run build         # production build + prerendering; this is the check that matters
+npx ng build          # browser bundle only, no prerendered HTML
 npx ng serve          # dev server on :4200
 ```
 

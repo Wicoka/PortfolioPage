@@ -1,0 +1,53 @@
+<!-- Source of src/og-image.png (link preview, 1200x630). Regenerate from the project root with:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+       --allow-file-access-from-files --window-size=1200,630 --screenshot=src/og-image.png \
+       "file://$PWD/scripts/og-image.html" -->
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <style>
+    body {
+      position: relative;
+      width: 1200px;
+      height: 630px;
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 85% 40%, #e9ddff, #fbfbfd 60%);
+      color: #1d1d1f;
+      font-family: -apple-system, 'Inter', sans-serif;
+    }
+    div {
+      position: absolute;
+      top: 170px;
+      left: 80px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 104px;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+    }
+    p {
+      margin: 24px 0 0;
+      font-size: 38px;
+      font-weight: 500;
+    }
+    .accent {
+      background: linear-gradient(100deg, #0071e3, #b14be6);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    img {
+      position: absolute;
+      top: 50px;
+      right: 60px;
+      width: 430px;
+    }
+  </style>
+  <div>
+    <h1>Viktor Szőke</h1>
+    <p>Websites · Web design · Angular</p>
+    <p class="accent">viktorszoke.com</p>
+  </div>
+  <img src="../src/assets/portrait.webp" alt="" />
+</html>

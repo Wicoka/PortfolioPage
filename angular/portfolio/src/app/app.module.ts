@@ -9,7 +9,7 @@ import { AppComponent } from './app.component';
 @NgModule({
   declarations: [AppComponent],
   imports: [
-    BrowserModule,
+    BrowserModule.withServerTransition({ appId: 'portfolio' }),
     AppRoutingModule,
     BrowserAnimationsModule,
     HttpClientModule,

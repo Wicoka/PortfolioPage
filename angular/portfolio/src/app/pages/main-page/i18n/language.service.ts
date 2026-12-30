@@ -1,8 +1,11 @@
-import { Injectable } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { SeoService } from '../seo/seo.service';
 import {
   FALLBACK_LANGUAGE,
   isLanguage,
   Language,
+  LanguageOption,
   LANGUAGES,
   PageCopy,
   TRANSLATIONS,
@@ -10,9 +13,12 @@ import {
 
 const STORAGE_KEY = 'portfolio.language';
 
+export const languageOption = (code: Language): LanguageOption =>
+  LANGUAGES.find((option) => option.code === code) as LanguageOption;
+
 /**
- * Holds the active language and its copy. Starts with the visitor's earlier pick,
- * then the device language, then English.
+ * Holds the active language and its copy. The URL decides the language (`/`, `/de`, `/hu`), so
+ * every translation can be indexed; MainPageComponent passes it on through use().
  */
 @Injectable({
   providedIn: 'root',
@@ -22,11 +28,10 @@ export class LanguageService {
 
   private currentLanguage: Language = FALLBACK_LANGUAGE;
 
-  constructor() {
-    this.apply(
-      this.readStoredLanguage() ?? this.detectDeviceLanguage() ?? FALLBACK_LANGUAGE
-    );
-  }
+  constructor(
+    @Inject(PLATFORM_ID) private readonly platformId: object,
+    private readonly seo: SeoService
+  ) {}
 
   get current(): Language {
     return this.currentLanguage;
@@ -36,13 +41,17 @@ export class LanguageService {
     return TRANSLATIONS[this.currentLanguage];
   }
 
-  setLanguage(language: Language): void {
-    if (language === this.currentLanguage) {
-      return;
-    }
+  get currentPath(): string {
+    return languageOption(this.currentLanguage).path;
+  }
 
-    this.apply(language);
+  use(language: Language): void {
+    this.currentLanguage = language;
+    this.seo.apply(languageOption(language));
+  }
 
+  // Only for an explicit pick in the language switch; opening a language's URL is not one.
+  remember(language: Language): void {
     try {
       localStorage.setItem(STORAGE_KEY, language);
     } catch {
@@ -50,10 +59,13 @@ export class LanguageService {
     }
   }
 
-  private apply(language: Language): void {
-    this.currentLanguage = language;
-    document.documentElement.lang = language;
-    document.title = TRANSLATIONS[language].documentTitle;
+  /** The visitor's earlier pick, then the device language, then English. */
+  preferred(): Language {
+    if (!isPlatformBrowser(this.platformId)) {
+      return FALLBACK_LANGUAGE;
+    }
+
+    return this.readStoredLanguage() ?? this.detectDeviceLanguage() ?? FALLBACK_LANGUAGE;
   }
 
   // navigator.languages is the device's preference order, e.g. ['de-AT', 'en-US'];

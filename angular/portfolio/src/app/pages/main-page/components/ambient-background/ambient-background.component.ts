@@ -1,9 +1,12 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  Inject,
   NgZone,
   OnDestroy,
   OnInit,
+  PLATFORM_ID,
 } from '@angular/core';
 
 // Where the glow rests before the first pointer move (viewport ratios).
@@ -40,9 +43,16 @@ export class AmbientBackgroundComponent implements OnInit, OnDestroy {
     this.requestFrame();
   };
 
-  constructor(private readonly zone: NgZone) {}
+  constructor(
+    private readonly zone: NgZone,
+    @Inject(PLATFORM_ID) private readonly platformId: object
+  ) {}
 
   ngOnInit(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
@@ -55,6 +65,10 @@ export class AmbientBackgroundComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
     window.removeEventListener('pointermove', this.onPointerMove);
 
     if (this.frameId !== undefined) {
